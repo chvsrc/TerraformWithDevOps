@@ -1,0 +1,49 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- task: TerraformInstaller@1
+  displayName: "Install"
+  inputs:
+    terraformVersion: 'latest'
+
+- task: TerraformTask@5
+  displayName: "Init"
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    backendAzureRmUseEntraIdForAuthentication: false
+    backendServiceArm: 'ARM-Manual-Service-Connection'
+    backendAzureRmResourceGroupName: 'FK-RG-DAY2'
+    backendAzureRmStorageAccountName: 'fkteraformstorageacc148'
+    backendAzureRmContainerName: 'fk-teraform-storage-container'
+    backendAzureRmKey: 'prod.terraform.tfstate'
+
+- task: TerraformTask@5
+  displayName: 'Validate'
+  inputs:
+    provider: 'azurerm'
+    command: 'validate'
+
+- task: TerraformTask@5
+  displayName: 'Plan'
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    environmentServiceNameAzureRM: 'ARM-Manual-Service-Connection'
+
+- task: TerraformTask@5
+  displayName: 'Apply'
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    commandOptions: '-auto-approve'
+    environmentServiceNameAzureRM: 'ARM-Manual-Service-Connection'
